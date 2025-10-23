@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import Login from "./Login"; // Import login component
+import DietPlanner from "./DietPlanner";
+import PersonalConsultation from "./PersonalConsultation";
 import jumpingJackGif from "./assets/jumpingjack.gif";
 import "./App.css";
+import "./DarkMode.css";
 
 const EXERCISES = [
   { id: "brisk_walking", name: "Brisk Walking", type: "timed", pointsPerUnit: 1, caloriesPerUnit: 4, unit: "minutes" },
@@ -23,6 +26,7 @@ const initialPlayers = [
 
 function App() {
   const [user, setUser] = useState(null); // Logged-in user
+  const [currentPage, setCurrentPage] = useState("home"); // 'home', 'diet', or 'consultation'
   const [players, setPlayers] = useState(initialPlayers);
   const [myScore, setMyScore] = useState(0);
   const [energyPoints, setEnergyPoints] = useState(0);
@@ -30,6 +34,7 @@ function App() {
   const [achievements, setAchievements] = useState([]);
   const [feedback, setFeedback] = useState("");
   const [socialMessage, setSocialMessage] = useState("");
+  const [theme, setTheme] = useState('light');
 
   const [lastLoginDate, setLastLoginDate] = useState(null);
   const [exerciseCompletionStatus, setExerciseCompletionStatus] = useState({}); // { exerciseId: { completed: true, units: X } }
@@ -96,6 +101,15 @@ function App() {
         .catch((error) => console.error("Error fetching quote:", error));
     }
   }, [user]);
+
+  useEffect(() => {
+    const prefersDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(prefersDarkMode ? 'dark' : 'light');
+  }, []);
+
+  const toggleTheme = () => {
+    setTheme(theme === 'light' ? 'dark' : 'light');
+  };
 
   const handleQuantityChange = (exerciseId, value) => {
     setQuantityInputs((prev) => ({ ...prev, [exerciseId]: value }));
@@ -181,7 +195,7 @@ function App() {
   const totalExercisesCompleted = Object.keys(exerciseCompletionStatus).length;
 
   return (
-    <div className="App">
+    <div className={`App ${theme}`}>
       <header className="app-header">
         <h1>FitPlay Multiplayer Fitness Game</h1>
         <div className="user-stats">
@@ -190,112 +204,126 @@ function App() {
           <p>Energy: <span>{energyPoints}</span> ⚡</p>
           <p>Calories: <span>{caloriesBurned}</span> kcal</p>
         </div>
+        <nav>
+          <button onClick={() => setCurrentPage('home')}>Home</button>
+          <button onClick={() => setCurrentPage('diet')}>Diet Planner</button>
+          <button onClick={() => setCurrentPage('consultation')}>Personal Consultation</button>
+        </nav>
+        <label className="switch">
+          <input type="checkbox" onChange={toggleTheme} checked={theme === 'dark'} />
+          <span className="slider round"></span>
+        </label>
+        <span className="dark-mode-label">DARK MODE</span>
         <button onClick={() => setUser(null)} className="sign-out-button">Sign Out</button>
         {motivationalQuote && <p className="motivational-quote-display">{motivationalQuote}</p>}
       </header>
 
-      <div className="main-content-area">
-        <section className="exercises-section">
-          <h2>Exercises</h2>
-          <div className="exercise-list">
-            {EXERCISES.map((exercise) => (
-              <div key={exercise.id} className="exercise-item">
-                <h3>{exercise.name}</h3>
-                {exercise.type === "quantity" ? (
-                  <>
-                    <input
-                      type="number"
-                      placeholder={`Enter ${exercise.unit}`}
-                      value={quantityInputs[exercise.id] || ""}
-                      onChange={(e) => handleQuantityChange(exercise.id, e.target.value)}
-                      min="0"
-                    />
-                    <button
-                      onClick={() => handleQuantityComplete(exercise.id)}
-                      disabled={!quantityInputs[exercise.id] || exerciseCompletionStatus[exercise.id]?.completed}
-                    >
-                      Log {exercise.unit}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {activeTimer === exercise.id ? (
-                      <>
-                        <p>Duration: {Math.floor(timerDuration / 60)}m {timerDuration % 60}s</p>
-                        <button onClick={() => stopTimer(exercise.id)}>Stop Timer</button>
-                      </>
-                    ) : (
+      {currentPage === 'home' && (
+        <div className="main-content-area">
+          <section className="exercises-section">
+            <h2>Exercises</h2>
+            <div className="exercise-list">
+              {EXERCISES.map((exercise) => (
+                <div key={exercise.id} className="exercise-item">
+                  <h3>{exercise.name}</h3>
+                  {exercise.type === "quantity" ? (
+                    <>
+                      <input
+                        type="number"
+                        placeholder={`Enter ${exercise.unit}`}
+                        value={quantityInputs[exercise.id] || ""}
+                        onChange={(e) => handleQuantityChange(exercise.id, e.target.value)}
+                        min="0"
+                      />
                       <button
-                        onClick={() => startTimer(exercise.id)}
-                        disabled={activeTimer !== null || exerciseCompletionStatus[exercise.id]?.completed}
+                        onClick={() => handleQuantityComplete(exercise.id)}
+                        disabled={!quantityInputs[exercise.id] || exerciseCompletionStatus[exercise.id]?.completed}
                       >
-                        Start Timer
+                        Log {exercise.unit}
                       </button>
-                    )}
-                  </>
-                )}
-                {exerciseCompletionStatus[exercise.id]?.completed && (
-                  <p className="completed-status">Completed! Units: {exerciseCompletionStatus[exercise.id].units}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <div className="sidebar-sections">
-          <section className="player-stats-section">
-            <h2>Player Stats & Feedback</h2>
-            <p>My Score: {myScore} points</p>
-            <p>Energy Points: {energyPoints} ⚡</p>
-            <p>Calories Burned: {caloriesBurned} kcal</p>
-            <p>Exercises Completed Today: {totalExercisesCompleted}</p>
-            {feedback && <p className="feedback-message">{feedback}</p>}
+                    </>
+                  ) : (
+                    <>
+                      {activeTimer === exercise.id ? (
+                        <>
+                          <p>Duration: {Math.floor(timerDuration / 60)}m {timerDuration % 60}s</p>
+                          <button onClick={() => stopTimer(exercise.id)}>Stop Timer</button>
+                        </>
+                      ) : (
+                        <button
+                          onClick={() => startTimer(exercise.id)}
+                          disabled={activeTimer !== null || exerciseCompletionStatus[exercise.id]?.completed}
+                        >
+                          Start Timer
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {exerciseCompletionStatus[exercise.id]?.completed && (
+                    <p className="completed-status">Completed! Units: {exerciseCompletionStatus[exercise.id].units}</p>
+                  )}
+                </div>
+              ))}
+            </div>
           </section>
 
-          <section className="achievements-section">
-            <h2>Achievements</h2>
-            {achievements.length === 0 ? (
-              <p>No achievements yet.</p>
-            ) : (
+          <div className="sidebar-sections">
+            <section className="player-stats-section">
+              <h2>Player Stats & Feedback</h2>
+              <p>My Score: {myScore} points</p>
+              <p>Energy Points: {energyPoints} ⚡</p>
+              <p>Calories Burned: {caloriesBurned} kcal</p>
+              <p>Exercises Completed Today: {totalExercisesCompleted}</p>
+              {feedback && <p className="feedback-message">{feedback}</p>}
+            </section>
+
+            <section className="achievements-section">
+              <h2>Achievements</h2>
+              {achievements.length === 0 ? (
+                <p>No achievements yet.</p>
+              ) : (
+                <ul>
+                  {achievements.map((a, i) => (
+                    <li key={i}>{a}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="leaderboard-section">
+              <h2>Multiplayer Leaderboard</h2>
               <ul>
-                {achievements.map((a, i) => (
-                  <li key={i}>{a}</li>
-                ))}
+                {players
+                  .sort((a, b) => b.score - a.score)
+                  .map((p) => (
+                    <li key={p.id}>
+                      {p.avatar} {p.name}: {p.score} points
+                    </li>
+                  ))}
               </ul>
-            )}
-          </section>
+            </section>
 
-          <section className="leaderboard-section">
-            <h2>Multiplayer Leaderboard</h2>
-            <ul>
-              {players
-                .sort((a, b) => b.score - a.score)
-                .map((p) => (
-                  <li key={p.id}>
-                    {p.avatar} {p.name}: {p.score} points
-                  </li>
-                ))}
-            </ul>
-          </section>
-
-          <section className="social-sharing-section">
-            <h2>Social Sharing</h2>
-            {socialMessage ? <p>{socialMessage}</p> : <p>No recent shares</p>}
-            <button
-              onClick={() => alert("Shared on social media: " + socialMessage)}
-              disabled={!socialMessage}
-              className="share-button"
-            >
-              Share
-            </button>
+            <section className="social-sharing-section">
+              <h2>Social Sharing</h2>
+              {socialMessage ? <p>{socialMessage}</p> : <p>No recent shares</p>}
+              <button
+                onClick={() => alert("Shared on social media: " + socialMessage)}
+                disabled={!socialMessage}
+                className="share-button"
+              >
+                Share
+              </button>
+            </section>
+          </div>
+          <section className="resting-facts-section">
+            <h2>Resting Facts</h2>
+            <button onClick={fetchFitnessFact}>Get a Fact</button>
+            {fitnessFact && <p className="fitness-fact-display">{fitnessFact}</p>}
           </section>
         </div>
-        <section className="resting-facts-section">
-          <h2>Resting Facts</h2>
-          <button onClick={fetchFitnessFact}>Get a Fact</button>
-          {fitnessFact && <p className="fitness-fact-display">{fitnessFact}</p>}
-        </section>
-      </div>
+      )}
+      {currentPage === 'diet' && <DietPlanner />}
+      {currentPage === 'consultation' && <PersonalConsultation />}
     </div>
   );
 }

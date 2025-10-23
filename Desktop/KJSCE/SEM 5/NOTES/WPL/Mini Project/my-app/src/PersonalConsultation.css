@@ -1,0 +1,38 @@
+.personal-consultation {
+  padding: 20px;
+}
+
+.topics {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.topic {
+  cursor: pointer;
+  text-align: center;
+}
+
+.topic img {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.issues {
+  margin-top: 20px;
+}
+
+.issue {
+  background-color: #f0f0f0;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.issue h4 {
+  margin-top: 0;
+}

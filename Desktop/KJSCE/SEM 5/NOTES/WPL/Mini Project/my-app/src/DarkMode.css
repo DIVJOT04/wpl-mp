@@ -1,0 +1,104 @@
+.App.dark {
+  background: #1a1a1a;
+  color: #ffffff;
+}
+
+.dark .App-header {
+  background-color: #282c34;
+  border-bottom: 1px solid #444;
+}
+
+.dark .App-header h1 {
+  color: #61dafb;
+}
+
+.dark .user-stats p {
+  color: #ccc;
+}
+
+.dark .user-stats span {
+  color: #61dafb;
+}
+
+.dark nav button {
+  background-color: #444;
+  color: #fff;
+}
+
+.dark nav button:hover {
+  background-color: #555;
+}
+
+.dark .sign-out-button {
+  background-color: #d32f2f;
+  color: #fff;
+}
+
+.dark .sign-out-button:hover {
+  background-color: #b71c1c;
+}
+
+.dark .motivational-quote-display {
+  color: #aaa;
+}
+
+.dark .exercises-section h2 {
+  color: #61dafb;
+}
+
+.dark .exercise-item {
+  background-color: #282c34;
+  border: 1px solid #444;
+}
+
+.dark .exercise-item h3 {
+  color: #61dafb;
+}
+
+.dark .exercise-item input {
+  background-color: #333;
+  color: #fff;
+  border: 1px solid #555;
+}
+
+.dark .exercise-item button {
+  background-color: #61dafb;
+  color: #282c34;
+}
+
+.dark .exercise-item button:hover {
+  background-color: #21a1f2;
+}
+
+.dark .completed-status {
+  color: #8bc34a;
+}
+
+.dark .sidebar-sections h2 {
+  color: #61dafb;
+}
+
+.dark .player-stats-section,
+.dark .achievements-section,
+.dark .leaderboard-section,
+.dark .social-sharing-section,
+.dark .resting-facts-section {
+  background-color: #282c34;
+  border: 1px solid #444;
+}
+
+.dark .feedback-message {
+  color: #ffeb3b;
+}
+
+.dark .share-button {
+  background-color: #03a9f4;
+}
+
+.dark .share-button:hover {
+  background-color: #0288d1;
+}
+
+.dark .fitness-fact-display {
+  color: #aaa;
+}
